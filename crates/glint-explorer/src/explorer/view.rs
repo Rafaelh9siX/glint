@@ -105,7 +105,7 @@ impl Explorer {
             .then(|| self.memory.folder_view(&tab.location))
             .flatten()
             .and_then(|view| view.columns.as_ref());
-        let chosen = own.unwrap_or(&crate::state::settings(cx).list_columns);
+        let chosen = own.unwrap_or_else(|| &crate::state::settings(cx).list_columns);
         chosen.contains(&ColumnId::OnDisk) && !tab.columns.contains(&ColumnId::OnDisk)
     }
 

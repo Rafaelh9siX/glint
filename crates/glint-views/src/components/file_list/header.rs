@@ -125,14 +125,7 @@ impl FileList {
                     let cell = if is_fixed(view) {
                         cell
                     } else {
-                        let (list, tab) = (cx.entity_id(), view.id);
-                        let dragged = DraggedColumn {
-                            id,
-                            name: label,
-                            list,
-                            tab,
-                        };
-                        Self::movable(cell, dragged, t, cx)
+                        Self::movable(cell, (id, label), view.id, t, cx)
                     };
                     cells.push(
                         cell.w(width)
@@ -174,10 +167,17 @@ impl FileList {
             .into_any_element()
     }
 
-    /// Has `cell`, the head of the column `own`, be what that column is dragged by, and take another column that is dropped on
-    /// it. It is lit while one is held over it. A click still sorts.
-    fn movable(cell: Stateful<Div>, own: DraggedColumn, t: &Tokens, cx: &mut Context<Self>) -> Stateful<Div> {
-        let (id, list) = (own.id, own.list);
+    /// Has `cell`, the head of the column `id` in `tab`, be what that column is dragged by, and take another column that is
+    /// dropped on it. It is lit while one is held over it. A click still sorts.
+    fn movable(
+        cell: Stateful<Div>,
+        (id, name): (ColumnId, SharedString),
+        tab: TabId,
+        t: &Tokens,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let list = cx.entity_id();
+        let own = DraggedColumn { id, name, list, tab };
         let lit = t.primary.opacity(0.15);
         cell.on_drag(own, |dragged, _, _, cx| cx.new(|_| ColumnChip(dragged.name.clone())))
             .drag_over::<DraggedColumn>(move |style, dragged, _, _| {
